@@ -1,0 +1,15 @@
+name: Check Pages destination
+on:
+  push:
+    branches: [engineer-web]
+permissions:
+  pages: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh api repos/$GITHUB_REPOSITORY/pages --jq '{build_type,source,html_url,status}'
+          curl -Ls https://dinmyxamedali-bot.github.io/logic/ | grep -i -o '<title>[^<]*' | head
+        env:
+          GH_TOKEN: ${{ github.token }}
