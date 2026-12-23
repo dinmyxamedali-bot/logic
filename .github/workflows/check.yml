@@ -1,0 +1,29 @@
+name: Check browser game
+on:
+  push:
+    branches: [engineer-web]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp index.html check.html
+          cat >>check.html <<'EOF'
+          <script>
+          (async()=>{
+          for(let i=0;i<80&&!models;i++)await new Promise(r=>setTimeout(r,100));
+          if(!models)throw Error("no models");
+          for(let i=0;i<25;i++){
+          start(i);
+          for(let j of [2,4,5]){let buttons=[...choices.children];buttons.find(z=>!z.textContent.startsWith(q[j])).click();buttons.find(z=>z.textContent.startsWith(q[j])).click()}
+          if(step!==3)throw Error("fault "+i)}
+          document.title="PASSED "+won.length+" "+pts+" "+localStorage.getItem(key).length
+          })()
+          </script>
+          EOF
+          google-chrome --headless --disable-gpu --virtual-time-budget=15000 --dump-dom "file://$PWD/check.html" > /tmp/result
+          grep -o '<title>[^<]*' /tmp/result
+          grep -q '<title>PASSED 25 ' /tmp/result
