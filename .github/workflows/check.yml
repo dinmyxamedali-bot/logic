@@ -10,7 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cp index.html check.html
+          for i in {1..24}; do
+            if curl -fsSL "https://dinmyxamedali-bot.github.io/logic/engineer/?check=$GITHUB_SHA-$i" -o check.html && cmp index.html check.html; then break; fi
+            sleep 5
+          done
+          cmp index.html check.html
           cat >>check.html <<'EOF'
           <script>
           (async()=>{
