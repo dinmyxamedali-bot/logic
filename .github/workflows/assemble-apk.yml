@@ -1,0 +1,22 @@
+name: Assemble LittleEngineer APK
+on:
+  push:
+    branches: [little-engineer-apk]
+    paths: ['parts/**']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish original Android package
+        run: |
+          cat parts/part?? > LittleEngineer.apk
+          echo '45b7464ddf37fb44b157ce6be04e2ed8c7b6365cd143bdddc3a78a51c3154642  LittleEngineer.apk' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add LittleEngineer.apk
+          git commit -m 'Publish verified LittleEngineer Android package'
+          git push origin HEAD:refs/heads/little-engineer-apk
